@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, My Love</title>
+
+<!-- ============================================================
+     FONTS
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Parisienne&family=Marcellus&display=swap" rel="stylesheet">
+
+<style>
+/* ==================================================================
+   PERSONALIZATION TOKENS (also mirrored in JS below as CONFIG)
+   These CSS custom properties drive the palette. You generally do
+   NOT need to touch this block — edit the JS "CONFIG" section near
+   the top of the <script> instead for names, dates and messages.
+   ================================================================== */
+:root{
+  /* ---- palette -------------------------------------------------- */
+  --cream:        #FBF3EC;
+  --cream-deep:    #F3E4D8;
+  --blush:        #F1C9CE;
+  --rose:         #D98A97;
+  --burgundy:     #6E2532;
+  --burgundy-deep:#4A1420;
+  --gold:         #C9A24B;
+  --gold-soft:    #E4CE9A;
+  --ink:          #4A2A30;
+
+  /* ---- type ------------------------------------------------------ */
+  --font-script: 'Parisienne', cursive;
+  --font-display: 'Marcellus', serif;
+  --font-body: 'Cormorant Garamond', serif;
+
+  /* ---- motion ----------------------------------------------------- */
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 19px;
+  line-height: 1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{ background: var(--rose); color:#fff; }
+
+h1,h2,h3{ font-family: var(--font-display); font-weight:400; letter-spacing:.02em; }
+
+.script{ font-family: var(--font-script); }
+
+section{
+  position:relative;
+  padding: 8rem 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.eyebrow{
+  display:block;
+  font-family: var(--font-body);
+  letter-spacing:.35em;
+  text-transform:uppercase;
+  font-size:.72rem;
+  color: var(--rose);
+  margin-bottom: 1.1rem;
+  text-align:center;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+}
+
+/* ------------------------------------------------------------------
+   AMBIENT LAYERS — floating hearts / petals / glow particles
+   ------------------------------------------------------------------ */
+#ambient-layer{
+  position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;
+}
+.floater{
+  position:absolute;
+  bottom:-10%;
+  opacity:0;
+  will-change: transform, opacity;
+  animation-name: float-up;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.floater.heart{ color: var(--rose); font-size: 1.1rem; filter: drop-shadow(0 0 6px rgba(217,138,151,.5)); }
+.floater.petal{ color: var(--burgundy); font-size: 1rem; opacity:.55; }
+.floater.spark{ width:5px; height:5px; border-radius:50%; background: var(--gold-soft); box-shadow:0 0 8px 2px var(--gold-soft); }
+
+@keyframes float-up{
+  0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+  8%{ opacity:.85; }
+  92%{ opacity:.6; }
+  100%{ transform: translateY(-115vh) translateX(var(--drift,20px)) rotate(200deg); opacity:0; }
+}
+
+/* ------------------------------------------------------------------
+   SIGNATURE ELEMENT — a hand-drawn heart-line signature that draws
+   itself on load. This is the page's "wax seal": a single, quiet,
+   custom flourish rather than a stock icon.
+   ------------------------------------------------------------------ */
+.signature-draw{
+  width: 220px;
+  height: auto;
+  margin: 0 auto;
+  display:block;
+}
+.signature-draw path{
+  fill:none;
+  stroke: var(--burgundy);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: draw-signature 2.6s var(--ease) 1s forwards;
+}
+@keyframes draw-signature{ to{ stroke-dashoffset:0; } }
+
+/* ==================================================================
+   HERO
+   ================================================================== */
+.hero{
+  min-height: 100svh;
+  max-width:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
+  padding: 3rem 1.5rem;
+  position:relative;
+  isolation:isolate;
+}
+.hero::before{
+  content:"";
+  position:absolute; inset:0; z-index:-1;
+  background:
+    radial-gradient(60% 50% at 50% 20%, rgba(217,138,151,.35), transparent 70%),
+    radial-gradient(80% 60% at 50% 100%, rgba(110,37,50,.18), transparent 70%);
+}
+.hero-eyebrow{
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  color: var(--rose);
+  opacity:0;
+  animation: rise .9s var(--ease) .3s forwards;
+}
+.hero h1{
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  color: var(--burgundy);
+  margin: .6rem 0 1.2rem;
+  opacity:0;
+  animation: rise 1s var(--ease) .55s forwards;
+}
+.hero h1 .heart-accent{ color: var(--rose); display:inline-block; animation: pulse-heart 1.8s ease-in-out infinite; }
+.hero p.subtitle{
+  max-width: 560px;
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--ink);
+  opacity:0;
+  animation: rise 1s var(--ease) .8s forwards;
+}
+@keyframes rise{ from{ opacity:0; transform: translateY(18px); } to{ opacity:1; transform:translateY(0); } }
+@keyframes pulse-heart{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.18); } }
+
+.btn{
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  letter-spacing:.04em;
+  border: 1px solid var(--burgundy);
+  background: transparent;
+  color: var(--burgundy);
+  padding: .9rem 2.1rem;
+  border-radius: 999px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition: color .45s var(--ease), box-shadow .45s var(--ease), transform .2s ease;
+  z-index:0;
+}
+.btn::before{
+  content:"";
+  position:absolute; inset:0;
+  background: var(--burgundy);
+  transform: scaleX(0);
+  transform-origin:left;
+  transition: transform .45s var(--ease);
+  z-index:-1;
+}
+.btn:hover::before, .btn:focus-visible::before{ transform: scaleX(1); }
+.btn:hover, .btn:focus-visible{ color: var(--cream); box-shadow: 0 10px 30px -10px rgba(110,37,50,.5); }
+.btn:active{ transform: scale(.97); }
+.btn:focus-visible{ outline: 2px solid var(--gold); outline-offset:3px; }
+
+.btn-solid{
+  background: var(--burgundy);
+  color: var(--cream);
+}
+.btn-solid::before{ background: var(--gold); }
+.btn-solid:hover, .btn-solid:focus-visible{ color: var(--burgundy-deep); }
+
+.hero .btn{ margin-top: 2.6rem; opacity:0; animation: rise 1s var(--ease) 1.05s forwards; }
+
+.scroll-cue{
+  position:absolute; bottom: 2.2rem; left:50%; transform:translateX(-50%);
+  font-size:.75rem; letter-spacing:.3em; text-transform:uppercase; color:var(--rose);
+  opacity:0; animation: rise 1s var(--ease) 1.4s forwards, bob 2.4s ease-in-out 2.4s infinite;
+}
+@keyframes bob{ 0%,100%{ transform:translate(-50%,0); } 50%{ transform:translate(-50%,8px); } }
+
+/* ==================================================================
+   SECTION HEADINGS shared
+   ================================================================== */
+.section-title{
+  text-align:center;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: var(--burgundy);
+  margin-bottom: 3rem;
+}
+.divider{
+  width:56px; height:1px; background: var(--gold);
+  margin: 1.6rem auto 0;
+}
+
+/* reveal-on-scroll base */
+.reveal{ opacity:0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.reveal.in-view{ opacity:1; transform:translateY(0); }
+
+/* ==================================================================
+   SECTION 1 — Why I love you
+   ================================================================== */
+.reasons-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  gap: 1.4rem;
+}
+.reason-card{
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(110,37,50,.12);
+  border-radius: 18px;
+  padding: 1.7rem 1.6rem;
+  backdrop-filter: blur(6px);
+  position:relative;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+}
+.reason-card:hover{
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -20px rgba(110,37,50,.35);
+  border-color: var(--rose);
+}
+.reason-number{
+  font-family: var(--font-script);
+  font-size: 1.8rem;
+  color: var(--rose);
+  display:block;
+  margin-bottom:.3rem;
+}
+.reason-card p{ font-size: 1.12rem; }
+
+.reasons-cta{ text-align:center; margin-top: 3rem; }
+#extra-reason{
+  max-width: 560px;
+  margin: 1.6rem auto 0;
+  text-align:center;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--burgundy);
+  min-height: 1.7em;
+  opacity:0;
+  transform: translateY(10px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+#extra-reason.show{ opacity:1; transform:translateY(0); }
+
+/* ==================================================================
+   SECTION 2 — poetry
+   ================================================================== */
+.poetry{
+  text-align:center;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0));
+  border-radius: 24px;
+  padding: 3.5rem 2rem;
+}
+.stanza{
+  font-family: var(--font-script);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.85;
+  color: var(--burgundy-deep);
+  margin-bottom: 2.4rem;
+}
+.stanza:last-child{ margin-bottom:0; }
+
+/* ==================================================================
+   SECTION 3 — memories
+   ================================================================== */
+.memories-cta{ text-align:center; }
+.memory-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 1.3rem;
+  margin-top: 2.6rem;
+  max-height:0;
+  opacity:0;
+  overflow:hidden;
+  transition: max-height 1s var(--ease), opacity .8s var(--ease);
+}
+.memory-grid.open{ max-height: 2000px; opacity:1; }
+
+.memory-card{
+  aspect-ratio: 4/5;
+  border-radius: 18px;
+  position:relative;
+  overflow:hidden;
+  display:flex; align-items:flex-end;
+  color:#fff;
+  box-shadow: 0 20px 40px -22px rgba(74,20,32,.5);
+  opacity:0; transform: translateY(20px) scale(.97);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.memory-grid.open .memory-card{ opacity:1; transform:translateY(0) scale(1); }
+/* -----------------------------------------------------------------
+   TO ADD REAL PHOTOS: replace the background gradient below with
+   background-image: url('your-photo.jpg'); background-size:cover;
+   background-position:center;  on the matching .memory-card--N rule.
+   ----------------------------------------------------------------- */
+.memory-card--1{ background: linear-gradient(135deg,#D98A97,#6E2532); }
+.memory-card--2{ background: linear-gradient(135deg,#E4CE9A,#C9758A); }
+.memory-card--3{ background: linear-gradient(135deg,#6E2532,#4A1420); }
+.memory-card--4{ background: linear-gradient(135deg,#F1C9CE,#D98A97); }
+.memory-card--5{ background: linear-gradient(135deg,#C9A24B,#6E2532); }
+.memory-card--6{ background: linear-gradient(135deg,#4A1420,#D98A97); }
+
+.memory-card .memory-inner{
+  padding: 1.2rem;
+  width:100%;
+  background: linear-gradient(0deg, rgba(0,0,0,.55), transparent);
+}
+.memory-card .memory-heart{ font-size:1.5rem; opacity:.85; margin-bottom:.3rem; display:block; }
+.memory-card .memory-label{ font-family: var(--font-display); font-size:1.05rem; }
+
+/* ==================================================================
+   SECTION 4 — Open my heart (envelope)
+   ================================================================== */
+.envelope-wrap{ display:flex; flex-direction:column; align-items:center; }
+.envelope{
+  width: min(320px, 80vw);
+  aspect-ratio: 3/2;
+  position:relative;
+  cursor:pointer;
+  margin-bottom: 2.2rem;
+  perspective: 1000px;
+}
+.envelope-body{
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, var(--blush), var(--rose));
+  border-radius: 10px;
+  box-shadow: 0 24px 50px -20px rgba(110,37,50,.5);
+}
+.envelope-flap{
+  position:absolute; top:0; left:0; width:100%; height:55%;
+  background: linear-gradient(160deg, var(--rose), var(--burgundy));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 1s var(--ease);
+  z-index:3;
+  border-radius: 10px 10px 0 0;
+}
+.envelope.open .envelope-flap{ transform: rotateX(180deg); }
+.envelope-seal{
+  position:absolute; top:32%; left:50%; transform:translate(-50%,-50%);
+  width:44px; height:44px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  color: var(--burgundy-deep); font-size:1.2rem;
+  box-shadow: 0 6px 14px rgba(0,0,0,.25);
+  z-index:4;
+  transition: opacity .4s ease, transform .4s ease;
+}
+.envelope.open .envelope-seal{ opacity:0; transform:translate(-50%,-50%) scale(.4); }
+.envelope-letter{
+  position:absolute; left:6%; right:6%; bottom:6%;
+  height:40%;
+  background: var(--cream);
+  border-radius: 6px;
+  z-index:2;
+  transition: transform 1s var(--ease) .1s;
+  box-shadow: 0 -4px 12px rgba(0,0,0,.08);
+}
+.envelope.open .envelope-letter{ transform: translateY(-92%); }
+.envelope-hint{ text-align:center; font-size:.85rem; letter-spacing:.15em; text-transform:uppercase; color: var(--rose); }
+
+.heart-message{
+  max-width: 640px;
+  margin: 0 auto;
+  text-align:center;
+  font-size: 1.25rem;
+  background: rgba(255,255,255,.5);
+  border-radius: 20px;
+  padding: 2.4rem 2rem;
+  white-space: pre-line;
+  opacity:0; max-height:0; overflow:hidden;
+  transition: opacity 1s var(--ease), transform 1s var(--ease);
+  transform: translateY(16px);
+}
+.heart-message.show{ opacity:1; max-height:1200px; transform:translateY(0); }
+.end-heart{ text-align:center; font-size:2rem; color:var(--rose); margin-top:1.4rem; }
+.end-heart.beat{ animation: pulse-heart 1.2s ease-in-out 3; }
+
+/* ==================================================================
+   SECTION 5 — playful buttons
+   ================================================================== */
+.play-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 1.6rem;
+}
+.play-card{
+  background: rgba(255,255,255,.5);
+  border-radius: 20px;
+  padding: 2rem 1.6rem;
+  text-align:center;
+  border: 1px solid rgba(110,37,50,.1);
+  display:flex; flex-direction:column; align-items:center; gap:1rem;
+  min-height: 210px;
+  justify-content:space-between;
+}
+.play-result{
+  font-style: italic;
+  color: var(--burgundy);
+  font-size: 1.05rem;
+  min-height: 1.4em;
+}
+
+/* kiss animation */
+.kiss-fly{
+  position:fixed; font-size:1.6rem; pointer-events:none; z-index:50;
+  animation: kiss-up 1.8s ease-out forwards;
+}
+@keyframes kiss-up{
+  0%{ transform: translateY(0) rotate(0); opacity:1; }
+  100%{ transform: translateY(-70vh) rotate(30deg); opacity:0; }
+}
+
+/* hug animation */
+.hug-hearts{ position:relative; width:100px; height:60px; }
+.hug-hearts span{
+  position:absolute; top:0; font-size:2.2rem; color:var(--rose);
+  transition: transform 1s var(--ease), opacity 1s ease;
+}
+.hug-hearts span.left{ left:0; }
+.hug-hearts span.right{ right:0; }
+.hug-hearts.merge span.left{ transform: translateX(28px) rotate(-10deg); }
+.hug-hearts.merge span.right{ transform: translateX(-28px) rotate(10deg); }
+
+/* cake / candles */
+.cake{ display:flex; flex-direction:column; align-items:center; }
+.candles{ display:flex; gap:10px; margin-bottom:-4px; }
+.candle{ width:6px; height:26px; background: var(--gold-soft); border-radius:3px; position:relative; cursor:pointer; }
+.flame{
+  position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+  width:9px; height:14px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #FFD27A, #E8763C);
+  box-shadow: 0 0 8px 2px rgba(232,118,60,.6);
+  transition: opacity .3s ease, transform .3s ease;
+  animation: flicker 1.4s ease-in-out infinite;
+}
+@keyframes flicker{ 0%,100%{ transform:translateX(-50%) scale(1); } 50%{ transform:translateX(-50%) scale(.85,1.1); } }
+.candle.blown .flame{ opacity:0; transform: translateX(-50%) scale(.2); }
+.cake-body{
+  width:150px; height:70px;
+  background: linear-gradient(180deg, var(--blush), var(--rose));
+  border-radius: 10px 10px 16px 16px;
+  position:relative;
+  box-shadow: 0 16px 30px -14px rgba(110,37,50,.4);
+}
+.cake-body::before{
+  content:""; position:absolute; top:-6px; left:0; right:0; height:14px;
+  background: var(--cream); border-radius: 8px;
+}
+
+/* surprise / confetti */
+.confetti-piece{
+  position:fixed; top:-10px; width:8px; height:14px; z-index:60; pointer-events:none;
+  animation: confetti-fall 3s linear forwards;
+}
+@keyframes confetti-fall{
+  to{ transform: translateY(105vh) rotate(540deg); opacity:.2; }
+}
+
+/* ==================================================================
+   FINAL SECTION
+   ================================================================== */
+.final{ text-align:center; padding-bottom: 10rem; }
+.final .stanza-block{
+  font-size: 1.25rem; margin: 2rem 0;
+  white-space: pre-line;
+}
+.final .btn{ margin-top: 2rem; }
+
+/* ==================================================================
+   FOOTER NOTE
+   ================================================================== */
+footer{
+  text-align:center;
+  padding: 2.4rem 1rem 3.4rem;
+  font-size:.8rem;
+  color: var(--rose);
+  letter-spacing:.08em;
+}
+
+/* ==================================================================
+   MUSIC BUTTON
+   ================================================================== */
+#music-toggle{
+  position:fixed; bottom: 1.4rem; right:1.4rem; z-index:40;
+  display:flex; align-items:center; gap:.6rem;
+  background: var(--burgundy); color: var(--cream);
+  border:none; border-radius:999px; padding:.7rem 1.15rem;
+  font-family: var(--font-body); font-size:.95rem; cursor:pointer;
+  box-shadow: 0 12px 30px -12px rgba(74,20,32,.6);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+#music-toggle:hover{ transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(74,20,32,.7); }
+#music-toggle:focus-visible{ outline: 2px solid var(--gold); outline-offset:3px; }
+.viz-bars{ display:flex; align-items:flex-end; gap:2px; height:14px; }
+.viz-bars span{ width:3px; background: var(--gold-soft); border-radius:2px; height:4px; }
+#music-toggle.playing .viz-bars span{ animation: bar-bounce 1s ease-in-out infinite; }
+#music-toggle.playing .viz-bars span:nth-child(2){ animation-delay:.15s; }
+#music-toggle.playing .viz-bars span:nth-child(3){ animation-delay:.3s; }
+@keyframes bar-bounce{ 0%,100%{ height:4px; } 50%{ height:14px; } }
+
+@media (max-width: 640px){
+  section{ padding: 5.5rem 1.2rem; }
+  .heart-message{ padding: 1.6rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ambient floating hearts / petals / sparkles, injected by JS -->
+<div id="ambient-layer" aria-hidden="true"></div>
+
+<!-- ==================================================================
+     HERO
+     ================================================================== -->
+<section class="hero" id="hero">
+  <svg class="signature-draw" viewBox="0 0 200 90" aria-hidden="true">
+    <path d="M10,60 C25,20 40,20 50,45 C58,65 66,20 78,45 C86,62 92,30 100,45 C106,55 112,30 120,45 C128,60 140,15 150,40 C158,58 168,35 190,50" />
+  </svg>
+
+  <span class="hero-eyebrow script">for you, always</span>
+
+  <!-- EDIT HER_NAME / message text below or via CONFIG in the script -->
+  <h1 id="hero-heading">Happy Birthday, <span id="her-name-hero">My Love</span> <span class="heart-accent">❤</span></h1>
+
+  <p class="subtitle" id="hero-subtitle">Today is all about celebrating the most beautiful person in my life.</p>
+
+  <button class="btn btn-solid" id="begin-btn">Click to Begin Our Story ❤</button>
+
+  <span class="scroll-cue">scroll</span>
+</section>
+
+<!-- ==================================================================
+     SECTION 1 — WHY I LOVE YOU
+     ================================================================== -->
+<section id="reasons">
+  <span class="eyebrow">a beginning</span>
+  <h2 class="section-title reveal">Why I Love You</h2>
+
+  <!-- ------------------------------------------------------------
+       EDIT REASONS: change the text inside each <p> below to
+       personalize. Add more <div class="reason-card"> blocks to
+       add permanent reasons, following the same structure.
+       ------------------------------------------------------------ -->
+  <div class="reasons-grid" id="reasons-grid">
+    <div class="reason-card reveal"><span class="reason-number script">i.</span><p>I love your smile because it can instantly make even my worst days better.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">ii.</span><p>I love the way you care for the people you love.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">iii.</span><p>I love how you make ordinary moments feel special.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">iv.</span><p>I love the comfort I feel when I am with you.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">v.</span><p>I love your strength, even when you don't realise how strong you are.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">vi.</span><p>I love your little habits and the tiny things you do without thinking.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">vii.</span><p>I love how I can be completely myself around you.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">viii.</span><p>I love the way you make my life feel more complete.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">ix.</span><p>I love all the memories we have created together.</p></div>
+    <div class="reason-card reveal"><span class="reason-number script">x.</span><p>Most of all, I love you simply because you are you.</p></div>
+  </div>
+
+  <div class="reasons-cta reveal">
+    <button class="btn" id="more-reason-btn">Give Me One More Reason ❤</button>
+    <p id="extra-reason"></p>
+  </div>
+</section>
+
+<!-- ==================================================================
+     SECTION 2 — POETRY
+     ================================================================== -->
+<section id="poetry">
+  <span class="eyebrow">a little poetry for you</span>
+  <h2 class="section-title reveal">Written For You</h2>
+  <!-- EDIT POEM: change stanza text below -->
+  <div class="poetry">
+    <p class="stanza reveal">Somewhere between your smile and mine,<br>I found a place I call forever.<br>In every little moment we share,<br>I find a reason to love you better.</p>
+    <p class="stanza reveal">You are the calm in my chaos,<br>The warmth in my coldest days,<br>And if life gave me a thousand choices,<br>I'd still choose you in a thousand ways.</p>
+    <p class="stanza reveal">So on your birthday, I just want to say,<br>My favourite story is the one we write.<br>And if I get to hold your hand,<br>I'll choose you every morning and every night. ❤</p>
+  </div>
+</section>
+
+<!-- ==================================================================
+     SECTION 3 — MEMORIES
+     ================================================================== -->
+<section id="memories">
+  <span class="eyebrow">our little moments</span>
+  <h2 class="section-title reveal">Our Little Moments</h2>
+  <div class="memories-cta reveal">
+    <button class="btn" id="open-memories-btn">Open Our Memories ❤</button>
+  </div>
+
+  <!-- ------------------------------------------------------------
+       EDIT MEMORIES / ADD PHOTOS: replace each .memory-card--N
+       background in the CSS above with your own photo, and edit
+       the label text below.
+       ------------------------------------------------------------ -->
+  <div class="memory-grid" id="memory-grid">
+    <div class="memory-card memory-card--1"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">The day we met</span></div></div>
+    <div class="memory-card memory-card--2"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">Our first special memory</span></div></div>
+    <div class="memory-card memory-card--3"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">The moments that became memories</span></div></div>
+    <div class="memory-card memory-card--4"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">Every silly laugh</span></div></div>
+    <div class="memory-card memory-card--5"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">Every little adventure</span></div></div>
+    <div class="memory-card memory-card--6"><div class="memory-inner"><span class="memory-heart">❤</span><span class="memory-label">Our favourite moments</span></div></div>
+  </div>
+</section>
+
+<!-- ==================================================================
+     SECTION 4 — OPEN MY HEART
+     ================================================================== -->
+<section id="open-heart">
+  <span class="eyebrow">for your eyes only</span>
+  <h2 class="section-title reveal">Open My Heart</h2>
+
+  <div class="envelope-wrap reveal">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the envelope to reveal a letter">
+      <div class="envelope-letter"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">❤</div>
+      <div class="envelope-body"></div>
+    </div>
+    <p class="envelope-hint">💌 tap to open</p>
+
+    <!-- EDIT HEART MESSAGE below -->
+    <div class="heart-message" id="heart-message">Out of all the people in this world, I feel incredibly lucky that I get to call you mine. You have become such a beautiful part of my life, and every day with you gives me another reason to be grateful.
+
+I may not always have the perfect words to express how much you mean to me, but I hope you always know that my love for you is real, my heart is yours, and I will always cherish the moments we share.
+
+Today, I celebrate you.
+Tomorrow, I will love you a little more.
+And every day after that, I will keep choosing you. ❤
+
+<span class="end-heart" id="letter-heart">❤</span></div>
+  </div>
+</section>
+
+<!-- ==================================================================
+     SECTION 5 — PLAYFUL BUTTONS
+     ================================================================== -->
+<section id="play">
+  <span class="eyebrow">a few small surprises</span>
+  <h2 class="section-title reveal">Just For Fun</h2>
+
+  <div class="play-grid">
+    <div class="play-card reveal">
+      <h3 class="script" style="font-size:1.6rem;color:var(--burgundy)">A Kiss</h3>
+      <button class="btn" id="kiss-btn">Send Me a Kiss 💋</button>
+      <p class="play-result" id="kiss-result"></p>
+    </div>
+
+    <div class="play-card reveal">
+      <h3 class="script" style="font-size:1.6rem;color:var(--burgundy)">A Hug</h3>
+      <div class="hug-hearts" id="hug-hearts" aria-hidden="true"><span class="left">❤</span><span class="right">❤</span></div>
+      <button class="btn" id="hug-btn">Hug Me 🤗</button>
+      <p class="play-result" id="hug-result"></p>
+    </div>
+
+    <div class="play-card reveal">
+      <h3 class="script" style="font-size:1.6rem;color:var(--burgundy)">A Wish</h3>
+      <div class="cake">
+        <div class="candles" id="candles">
+          <div class="candle" data-i="1"><div class="flame"></div></div>
+          <div class="candle" data-i="2"><div class="flame"></div></div>
+          <div class="candle" data-i="3"><div class="flame"></div></div>
+        </div>
+        <div class="cake-body"></div>
+      </div>
+      <p class="play-result" id="wish-result">Blow out the candles ✨</p>
+    </div>
+
+    <div class="play-card reveal">
+      <h3 class="script" style="font-size:1.6rem;color:var(--burgundy)">A Surprise</h3>
+      <button class="btn btn-solid" id="surprise-btn">One Last Surprise 🎁</button>
+      <p class="play-result" id="surprise-result"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================
+     FINAL SECTION
+     ================================================================== -->
+<section class="final" id="final">
+  <span class="eyebrow">and finally</span>
+  <h2 class="section-title reveal">Happy Birthday, <span id="her-name-final">My Love</span> ❤</h2>
+
+  <!-- EDIT FINAL MESSAGE below -->
+  <div class="stanza-block reveal">Here's to another year of your beautiful smile,
+another year of memories,
+another year of laughter,
+and another year of loving you.
+
+Today is your day,
+but I hope you know that
+having you in my life is the greatest gift I could ever ask for.
+
+I love you. Always. ❤</div>
+
+  <div class="end-heart reveal" id="final-heart">❤</div>
+
+  <button class="btn reveal" id="replay-btn">Replay Our Story ❤</button>
+</section>
+
+<footer>
+  made with love, for <span id="her-name-footer">you</span> ❤
+</footer>
+
+<!-- ==================================================================
+     MUSIC PLAYER
+     ------------------------------------------------------------------
+     EDIT MUSIC FILE: set the src on the <audio> tag below to your
+     own song file (e.g. "our-song.mp3"). Music does not autoplay.
+     ================================================================== -->
+<audio id="bg-audio" loop preload="none">
+  <source src="[MUSIC_FILE]" type="audio/mpeg">
+</audio>
+<button id="music-toggle" aria-label="Play our song">
+  <span class="viz-bars"><span></span><span></span><span></span></span>
+  <span id="music-label">🎵 Play Our Song</span>
+</button>
+
+<script>
+/* ==================================================================
+   CONFIG — personalize the site here
+   ================================================================== */
+const CONFIG = {
+  HER_NAME: "My Love",       // <-- [HER_NAME] change to her name, e.g. "Aanya"
+  MY_NAME: "Me",             // <-- [MY_NAME] change to your name
+  BIRTHDAY_DATE: "",         // <-- [BIRTHDAY_DATE] e.g. "August 14"
+  MUSIC_FILE: "[MUSIC_FILE]" // <-- also update the <audio><source> src above
+};
+
+// Apply her name wherever a placeholder element exists
+document.querySelectorAll('#her-name-hero, #her-name-final').forEach(el => {
+  el.textContent = CONFIG.HER_NAME;
+});
+document.getElementById('her-name-footer').textContent = CONFIG.HER_NAME;
+
+/* ------------------------------------------------------------------
+   ADD MORE REASONS HERE — each string appears at random when the
+   "Give Me One More Reason" button is clicked.
+   ------------------------------------------------------------------ */
+const EXTRA_REASONS = [
+  "I love the sound of your laugh, even when you try to hide it.",
+  "I love how your eyes light up when you talk about things you love.",
+  "I love that you make even quiet, ordinary days feel like an adventure.",
+  "I love how safe and understood I feel whenever I'm with you.",
+  "I love the way you say my name.",
+  "I love that loving you keeps teaching me how to be better.",
+  "I love the way you fit into my life like you were always meant to be here.",
+  "I love every version of you — the sleepy one, the silly one, the strong one."
+];
+
+/* ==================================================================
+   AMBIENT FLOATERS — hearts, petals, glowing sparks
+   ================================================================== */
+(function ambient(){
+  const layer = document.getElementById('ambient-layer');
+  const kinds = [
+    { cls:'heart', glyphs:['❤','♥'] },
+    { cls:'petal', glyphs:['❀','✿'] },
+    { cls:'spark', glyphs:[null] }
+  ];
+  const COUNT = window.innerWidth < 640 ? 16 : 28;
+  for(let i=0;i<COUNT;i++){
+    const kind = kinds[Math.floor(Math.random()*kinds.length)];
+    const el = document.createElement('div');
+    el.className = 'floater ' + kind.cls;
+    if(kind.glyphs[0]) el.textContent = kind.glyphs[Math.floor(Math.random()*kind.glyphs.length)];
+    const left = Math.random()*100;
+    const duration = 14 + Math.random()*14;
+    const delay = Math.random()*18;
+    const drift = (Math.random()*140-70) + 'px';
+    el.style.left = left + 'vw';
+    el.style.setProperty('--drift', drift);
+    el.style.animationDuration = duration + 's';
+    el.style.animationDelay = delay + 's';
+    layer.appendChild(el);
+  }
+})();
+
+/* ==================================================================
+   SCROLL REVEAL via IntersectionObserver
+   ================================================================== */
+const revealItems = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in-view');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.18 });
+revealItems.forEach(el=> io.observe(el));
+
+// stagger the reason cards a touch
+document.querySelectorAll('.reason-card').forEach((el,i)=>{
+  el.style.transitionDelay = (i*70) + 'ms';
+});
+
+/* ==================================================================
+   HERO — begin button
+   ================================================================== */
+document.getElementById('begin-btn').addEventListener('click', ()=>{
+  document.getElementById('reasons').scrollIntoView({behavior:'smooth'});
+  burstHearts(6);
+});
+
+function burstHearts(n){
+  const layer = document.getElementById('ambient-layer');
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className = 'floater heart';
+    el.textContent = '❤';
+    el.style.left = (45 + Math.random()*10) + 'vw';
+    el.style.bottom = '20vh';
+    el.style.setProperty('--drift', (Math.random()*100-50)+'px');
+    el.style.animationDuration = '3.2s';
+    el.style.animationDelay = (i*80)+'ms';
+    layer.appendChild(el);
+    setTimeout(()=> el.remove(), 5000);
+  }
+}
+
+/* ==================================================================
+   SECTION 1 — one more reason
+   ================================================================== */
+const extraReasonEl = document.getElementById('extra-reason');
+let lastReasonIdx = -1;
+document.getElementById('more-reason-btn').addEventListener('click', ()=>{
+  let idx;
+  do{ idx = Math.floor(Math.random()*EXTRA_REASONS.length); } while(idx===lastReasonIdx && EXTRA_REASONS.length>1);
+  lastReasonIdx = idx;
+  extraReasonEl.classList.remove('show');
+  requestAnimationFrame(()=>{
+    extraReasonEl.textContent = EXTRA_REASONS[idx];
+    requestAnimationFrame(()=> extraReasonEl.classList.add('show'));
+  });
+});
+
+/* ==================================================================
+   SECTION 3 — open memories
+   ================================================================== */
+document.getElementById('open-memories-btn').addEventListener('click', function(){
+  const grid = document.getElementById('memory-grid');
+  grid.classList.add('open');
+  this.disabled = true;
+  this.style.opacity = .6;
+});
+
+/* ==================================================================
+   SECTION 4 — envelope
+   ================================================================== */
+const envelope = document.getElementById('envelope');
+const heartMessage = document.getElementById('heart-message');
+function openEnvelope(){
+  if(envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  setTimeout(()=>{
+    heartMessage.classList.add('show');
+    const h = document.getElementById('letter-heart');
+    h.classList.add('beat');
+  }, 500);
+}
+envelope.addEventListener('click', openEnvelope);
+envelope.addEventListener('keypress', (e)=>{ if(e.key==='Enter' || e.key===' ') openEnvelope(); });
+
+/* ==================================================================
+   SECTION 5 — kiss / hug / cake / surprise
+   ================================================================== */
+document.getElementById('kiss-btn').addEventListener('click', function(){
+  for(let i=0;i<8;i++){
+    const el = document.createElement('div');
+    el.className = 'kiss-fly';
+    el.textContent = '💋';
+    el.style.left = (10 + Math.random()*80) + 'vw';
+    el.style.bottom = '10vh';
+    el.style.animationDelay = (i*90) + 'ms';
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), 2200);
+  }
+  document.getElementById('kiss-result').textContent = "Sent with all my heart 💋";
+});
+
+document.getElementById('hug-btn').addEventListener('click', function(){
+  const hug = document.getElementById('hug-hearts');
+  hug.classList.add('merge');
+  document.getElementById('hug-result').textContent = "Consider this a warm hug from me to you ❤";
+  setTimeout(()=> hug.classList.remove('merge'), 1800);
+});
+
+let candlesBlown = 0;
+document.querySelectorAll('.candle').forEach(c=>{
+  c.addEventListener('click', function(){
+    if(this.classList.contains('blown')) return;
+    this.classList.add('blown');
+    candlesBlown++;
+    if(candlesBlown === document.querySelectorAll('.candle').length){
+      document.getElementById('wish-result').textContent = "My wish already came true when I found you. ❤";
+    }
+  });
+});
+
+document.getElementById('surprise-btn').addEventListener('click', function(){
+  confettiBurst(60);
+  document.getElementById('surprise-result').textContent =
+    "Happy Birthday to the woman who makes my world a little brighter every single day. I love you. ❤";
+});
+
+function confettiBurst(n){
+  const colors = ['#D98A97','#6E2532','#C9A24B','#F1C9CE','#E4CE9A'];
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration = (2.2 + Math.random()*1.6) + 's';
+    el.style.animationDelay = (Math.random()*0.6) + 's';
+    el.style.transform = 'rotate(' + Math.random()*360 + 'deg)';
+    document.body.appendChild(el);
+    setTimeout(()=> el.remove(), 4500);
+  }
+  burstHearts(10);
+}
+
+/* ==================================================================
+   FINAL — replay
+   ================================================================== */
+document.getElementById('final-heart').addEventListener('mouseenter', function(){
+  this.classList.add('beat');
+  setTimeout(()=> this.classList.remove('beat'), 1400);
+});
+document.getElementById('replay-btn').addEventListener('click', ()=>{
+  document.getElementById('hero').scrollIntoView({behavior:'smooth'});
+});
+
+/* ==================================================================
+   MUSIC PLAYER — no autoplay
+   ================================================================== */
+const audio = document.getElementById('bg-audio');
+const musicBtn = document.getElementById('music-toggle');
+const musicLabel = document.getElementById('music-label');
+musicBtn.addEventListener('click', ()=>{
+  if(audio.paused){
+    audio.play().catch(()=>{
+      musicLabel.textContent = "🎵 Add your song file";
+    });
+    musicBtn.classList.add('playing');
+    musicLabel.textContent = "⏸ Pause Our Song";
+  } else {
+    audio.pause();
+    musicBtn.classList.remove('playing');
+    musicLabel.textContent = "🎵 Play Our Song";
+  }
+});
+</script>
+</body>
+</html>
